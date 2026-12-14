@@ -135,7 +135,7 @@ fun ReaderScreen(
             IconButton(onClick = {
                 if (vm.studyTab == "reference") {
                     vm.pendingReference = ReferenceRequest("", source = title,
-                        language = ctx?.versions?.firstOrNull { it.kind == "original" && it.key != "cun" }?.languageName ?: "")
+                        language = ctx?.versions?.firstOrNull { it.kind == "original" && it.key !in app.religionreader.data.Scripts.GENERATED_KEYS }?.languageName ?: "")
                     onOpenReference()
                 } else if (vm.studyTab == "search") onOpenSearch() else onOpenChat()
             }) { Icon(AppIcons.Chat, contentDescription = "Chat, Search and Lexicon") }
@@ -237,8 +237,8 @@ private fun ReaderBody(
     // The version AI translations are made from, whatever is on screen: the original-language text
     // (for cuneiform, the transliteration the signs were made from, never the generated signs),
     // else the first ancient version, else whatever there is.
-    val sourceVersion = versions.firstOrNull { it.kind == "original" && it.key != "cun" && !it.isEnglish }
-        ?: versions.firstOrNull { !it.isEnglish && it.key != "cun" }
+    val sourceVersion = versions.firstOrNull { it.kind == "original" && it.key !in app.religionreader.data.Scripts.GENERATED_KEYS && !it.isEnglish }
+        ?: versions.firstOrNull { !it.isEnglish && it.key !in app.religionreader.data.Scripts.GENERATED_KEYS }
         ?: primary
     // Load the source too when it isn't shown, so translating never depends on the display.
     val loadIds = (shown + listOfNotNull(sourceVersion)).map { it.id }.distinct()
@@ -509,11 +509,12 @@ private fun ReaderBody(
 
 /**
  * Default: the first (original-language) version, with the first English one beside it.
- * Cuneiform signs also show their transliteration, since the signs are generated from it.
+ * Generated scripts (Avestan, cuneiform) also show the romanized text they are generated from.
  */
 internal fun defaultLayers(versions: List<Version>): ReadingPrefs.Layers {
     val primary = versions.firstOrNull()
-    val translit = if (primary?.key == "cun") versions.firstOrNull { it != primary && it.kind == "original" } else null
+    val translit = if (primary != null && primary.key in app.religionreader.data.Scripts.GENERATED_KEYS)
+        versions.firstOrNull { it != primary && it.kind == "original" && it.key !in app.religionreader.data.Scripts.GENERATED_KEYS } else null
     val english = versions.firstOrNull { it.isEnglish && it != primary }
     return ReadingPrefs.Layers(primary?.key ?: "", listOfNotNull(translit?.key, english?.key), showMine = true)
 }

@@ -168,12 +168,32 @@ class Library private constructor(private val db: SqlDb) {
         arrayOf(workId.toString()),
     ) { Book(it.getLong(0), it.getLong(1), it.getStringOrNull(2), it.getString(3), it.getInt(4)) }
 
-    fun versions(workId: Long): List<Version> = query(
+    fun versions(workId: Long): List<Version> = withGenerated(storedVersions(workId))
+
+    private fun storedVersions(workId: Long): List<Version> = query(
         "SELECT id, key, label, language, kind, rtl, license, source FROM versions WHERE work_id = ? ORDER BY ord",
         arrayOf(workId.toString()),
     ) {
         Version(it.getLong(0), it.getString(1), it.getString(2), it.getString(3), it.getString(4),
             it.getInt(5) != 0, it.getStringOrNull(6), it.getStringOrNull(7))
+    }
+
+    // ---- generated script versions (data/Scripts.kt): id = -(source id * 8 + n) ----
+
+    private val generated = HashMap<Long, Pair<Long, Scripts.Generated>>()
+
+    private fun withGenerated(vs: List<Version>): List<Version> {
+        val out = ArrayList<Version>()
+        for (v in vs) {
+            out.add(v)
+            Scripts.forSource(v).filter { g -> vs.none { it.key == g.key } }.forEachIndexed { n, g ->
+                val id = -(v.id * 8 + n + 1)
+                synchronized(generated) { generated[id] = v.id to g }
+                out.add(Version(id, g.key, g.label, g.language, v.kind, g.rtl, v.license, v.source))
+            }
+        }
+        // The Avestan script is the original: it comes first (the reader's default); Pali scripts follow the roman.
+        return out.sortedBy { if (it.key == "avs") 0 else 1 }
     }
 
     fun bookContext(bookId: Long): BookContext? {
@@ -200,6 +220,20 @@ class Library private constructor(private val db: SqlDb) {
     /** Passages of one book in the given versions, each version in its own order. */
     fun passages(bookId: Long, versionIds: Collection<Long>): Map<Long, List<Passage>> {
         if (versionIds.isEmpty()) return emptyMap()
+        val gens = versionIds.filter { it < 0 }.mapNotNull { id -> synchronized(generated) { generated[id] }?.let { id to it } }
+        val stored = (versionIds.filter { it >= 0 } + gens.map { it.second.first }).distinct()
+        val base = storedPassages(bookId, stored)
+        if (gens.isEmpty()) return base
+        val out = HashMap(base.filterKeys { it in versionIds })
+        for ((id, src) in gens) {
+            val n = -id - src.first * 8
+            out[id] = base[src.first].orEmpty().map { p -> Passage(-(p.id * 8 + n), id, p.ref, src.second.convert(p.text)) }
+        }
+        return out
+    }
+
+    private fun storedPassages(bookId: Long, versionIds: Collection<Long>): Map<Long, List<Passage>> {
+        if (versionIds.isEmpty()) return emptyMap()
         val ids = versionIds.joinToString(",")
         return query(
             "SELECT id, version_id, ref, text FROM passages WHERE book_id = ? AND version_id IN ($ids) ORDER BY version_id, ord",
@@ -218,6 +252,12 @@ class Library private constructor(private val db: SqlDb) {
         ) { (byId[it.getLong(0)]) to it.getString(1) }
             .mapNotNull { (v, t) -> v?.let { it to t } }
             .distinctBy { it.first.id }
+            .let { found ->
+                found + book.versions.filter { it.id < 0 }.mapNotNull { g ->
+                    val (src, gen) = synchronized(generated) { generated[g.id] } ?: return@mapNotNull null
+                    found.firstOrNull { it.first.id == src }?.let { g to gen.convert(it.second) }
+                }
+            }
             .sortedBy { book.versions.indexOf(it.first) }
     }
 

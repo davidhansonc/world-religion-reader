@@ -20,7 +20,12 @@ val TextFont: FontFamily = FontFamily.Serif
 val CuneiformFont: FontFamily = CuneiformFontFamily
 
 /** The font for a version's text. */
-fun fontFor(versionKey: String): FontFamily = if (versionKey == "cun") CuneiformFont else TextFont
+fun fontFor(versionKey: String): FontFamily = when (versionKey) {
+    "cun" -> CuneiformFont
+    "avs" -> app.religionreader.platform.AvestanFontFamily
+    "pi.brah" -> app.religionreader.platform.BrahmiFontFamily
+    else -> TextFont
+}
 
 private val Light = lightColorScheme(
     primary = Color(0xFF8A4B2A),

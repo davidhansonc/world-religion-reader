@@ -23,6 +23,10 @@ import app.religionreader.ui.ReaderTextToolbar
 /** Bundled Noto Sans Cuneiform (SIL OFL), so cuneiform signs show on every phone. */
 val CuneiformFontFamily: FontFamily = FontFamily(Font(R.font.noto_sans_cuneiform))
 
+/** Bundled Noto Sans Avestan and Noto Sans Brahmi (SIL OFL), for the generated Avestan and Brahmi scripts. */
+val AvestanFontFamily: FontFamily = FontFamily(Font(R.font.noto_sans_avestan))
+val BrahmiFontFamily: FontFamily = FontFamily(Font(R.font.noto_sans_brahmi))
+
 /** Material You colors from the wallpaper (Android 12+), else null for the app's own. */
 @Composable
 fun platformColorScheme(dark: Boolean): ColorScheme? {

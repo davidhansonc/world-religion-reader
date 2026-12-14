@@ -22,6 +22,10 @@ import java.io.File
 /** Bundled Noto Sans Cuneiform (SIL OFL), so cuneiform signs show on every Mac. */
 val CuneiformFontFamily: FontFamily = FontFamily(Font(resource = "noto_sans_cuneiform.ttf"))
 
+/** Bundled Noto Sans Avestan and Noto Sans Brahmi (SIL OFL), for the generated Avestan and Brahmi scripts. */
+val AvestanFontFamily: FontFamily = FontFamily(Font(resource = "noto_sans_avestan.ttf"))
+val BrahmiFontFamily: FontFamily = FontFamily(Font(resource = "noto_sans_brahmi.ttf"))
+
 /** The app's own colors (no wallpaper colors on desktop). */
 @Composable
 fun platformColorScheme(dark: Boolean): ColorScheme? = null
