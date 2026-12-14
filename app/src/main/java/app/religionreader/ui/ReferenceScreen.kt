@@ -56,9 +56,8 @@ import kotlinx.coroutines.withContext
 
 /** Language filters: label -> codes. */
 private val LANG_FILTERS = listOf(
-    "Hebrew" to setOf("hbo", "arc"), "Aramaic" to setOf("arc"), "Syriac" to setOf("syc"), "Greek" to setOf("grc"),
-    "Latin" to setOf("lat"), "Coptic" to setOf("cop"), "Sumerian" to setOf("sux"), "Akkadian" to setOf("akk"),
-    "Other cuneiform" to setOf("elx", "hit", "xhu", "xur", "uga", "qeb", "peo"),
+    "Arabic" to setOf("ar"), "Sanskrit" to setOf("sa"), "Pali" to setOf("pi"), "Chinese" to setOf("lzh", "zh"),
+    "Punjabi" to setOf("pa"), "Avestan" to setOf("ae", "pal"), "Greek" to setOf("grc"),
 )
 
 private fun filterFor(languageName: String): String? {
@@ -139,8 +138,8 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
                     item {
                         if (submitted.isBlank()) {
                             Text("Look up a word in ${lexicon.lexicons.size} open lexicons. Select a word in a text and choose Lexicon, " +
-                                "or type one here: in its own script (vowel points and accents optional), in transliteration " +
-                                "for cuneiform languages, or an English word to find the words glossed that way.",
+                                "or type one here: in its own script (vowels and accents optional), in transliteration, " +
+                                "or an English word to find the words glossed that way.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else if (results?.isEmpty() == true && english.isEmpty()) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -188,8 +187,8 @@ private fun LexiconDownload(vm: LibraryViewModel) {
     LaunchedEffect(Unit) { if (vm.lexiconUpdate is UpdateState.Idle) vm.checkLexicon() }
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("The lexicons are a separate download.", style = MaterialTheme.typography.titleMedium)
-        Text("Brown-Driver-Briggs, Strong's Hebrew, Jastrow, Payne Smith and Jennings (Syriac), Lewis & Short, LSJ, the Middle " +
-            "Liddell, Abbott-Smith, Dodson, the Comprehensive Coptic Lexicon and the ORACC Sumerian and Akkadian glossaries.")
+        Text("Open lexicons for the languages of the library, where they exist. If none is published yet, " +
+            "use Explain on a selected word, or ask in Chat.")
         when (val u = vm.lexiconUpdate) {
             UpdateState.Idle, UpdateState.Checking -> LinearProgressIndicator(Modifier.fillMaxWidth())
             is UpdateState.Available -> Button(onClick = { vm.downloadLexicon(u.manifest) }) { Text("Download (${u.manifest.sizeMb} MB)") }
