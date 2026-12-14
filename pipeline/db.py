@@ -237,6 +237,16 @@ class Writer:
         meta = {"schema_version": str(SCHEMA_VERSION), **meta}
         con.executemany("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", meta.items())
         con.executescript(INDEXES)
+        # Full-text index of the English (and other modern) versions, for the app's word and AI search.
+        # FTS4 (Android's SQLite has it), external content: the index only, the text stays in passages.
+        con.executescript("""
+            DROP TABLE IF EXISTS passage_fts;
+            CREATE VIRTUAL TABLE passage_fts USING fts4(content="passages", text, tokenize=unicode61 "remove_diacritics=2");
+            INSERT INTO passage_fts(docid, text)
+                SELECT p.id, p.text FROM passages p JOIN versions v ON v.id = p.version_id
+                WHERE v.kind IN ('english', 'modern') OR v.language = 'en';
+            INSERT INTO passage_fts(passage_fts) VALUES('optimize');
+        """)
         con.commit()
         con.execute("VACUUM")
         con.close()

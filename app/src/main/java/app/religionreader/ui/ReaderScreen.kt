@@ -115,6 +115,7 @@ fun ReaderScreen(
     onGoToBook: (Long) -> Unit,
     onOpenChat: () -> Unit = {},
     onOpenReference: () -> Unit = {},
+    onOpenSearch: () -> Unit = {},
 ) {
     val prefs = vm.prefs
     val store = vm.translations
@@ -136,8 +137,8 @@ fun ReaderScreen(
                     vm.pendingReference = ReferenceRequest("", source = title,
                         language = ctx?.versions?.firstOrNull { it.kind == "original" && it.key != "cun" }?.languageName ?: "")
                     onOpenReference()
-                } else onOpenChat()
-            }) { Icon(AppIcons.Chat, contentDescription = "Chat and Lexicon") }
+                } else if (vm.studyTab == "search") onOpenSearch() else onOpenChat()
+            }) { Icon(AppIcons.Chat, contentDescription = "Chat, Search and Lexicon") }
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
             ReaderMenu(
                 expanded = menu,

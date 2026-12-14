@@ -57,6 +57,17 @@ class ChatTools(
             "manuscript in the app that has it, Dead Sea Scrolls included. Returns ready-made links. Prefer this to find_verse.",
             props = JSONObject().put("reference", str("The reference, e.g. 'Quran 2:255', 'Gita 2:47', 'Analects 1:1', 'Bukhari 1 1'")),
             required = listOf("reference")))
+        .put(tool("search_text", "Full-text search of the English translations in the library (every collection). " +
+            "Query syntax (SQLite FTS): words separated by spaces must all occur; OR between alternatives (uppercase); " +
+            "\"an exact phrase\"; prefix* (e.g. forgiv* matches forgive, forgiveness); NEAR/5 for words within 5 words; " +
+            "-word to exclude. Case and accents are ignored; there is no stemming, so use prefixes and synonyms and try " +
+            "several queries. Returns up to 40 matching passages with links and a snippet (matches in [brackets]). " +
+            "Optionally limit to works whose key starts with work_prefix (see search_titles / get_work for keys, e.g. " +
+            "'quran', 'hadith.', 'pali.', 'gita', 'lds.', 'avesta.').",
+            props = JSONObject()
+                .put("query", str("The FTS query, e.g. 'forgiv* enem*' or '\"golden rule\" OR (do NEAR/6 others)'"))
+                .put("work_prefix", str("Optional: only works whose key starts with this")),
+            required = listOf("query")))
         .put(tool("search_titles", "Search the titles of the works in the library (all collections). Matching ignores accents and case. " +
             "Returns up to 30 works with their work key, title and collection.",
             props = JSONObject().put("query", str("Words from the title, e.g. 'Gilgamesh', 'Isaiah', 'Berakhot', 'Inanna'")),
@@ -133,6 +144,17 @@ class ChatTools(
                 val link = listOfNotNull(h.workKey, h.bookRef.orEmpty(), h.ref.orEmpty(), h.version).joinToString("|")
                 "- [${h.label}](open:$link) — ${h.detail}"
             }
+        }
+        "search_text" -> {
+            val q = x.optString("query").trim()
+            val lib = library() ?: return "Library not ready" to "The library is not open."
+            val hits = runCatching { lib.searchText(q, x.optString("work_prefix").ifBlank { null }, 40) }
+                .getOrElse { return "Search failed" to "The query failed (${it.message}). Check the FTS syntax: plain words, OR, \"phrase\", prefix*." }
+            "Searched the texts for “$q”" to if (hits.isEmpty()) "No passages match. Try fewer words, OR, prefixes* or synonyms." else
+                hits.joinToString("\n") { h ->
+                    val link = listOf(h.workKey, h.bookRef.orEmpty(), h.ref, h.versionKey).joinToString("|")
+                    "- [${h.workTitle} ${h.bookLabel} ${h.ref}](open:$link) (${h.versionLabel}): ${h.snippet}"
+                }
         }
         "read_passages" -> readPassages(x)
         "find_verse" -> findVerse(x)

@@ -108,6 +108,7 @@ fun HomeScreen(
     onContinue: (Long) -> Unit,
     onSaved: () -> Unit,
     onBookmarks: () -> Unit = {},
+    onSearch: () -> Unit = {},
     onAbout: () -> Unit,
     onSettings: () -> Unit,
     onChat: () -> Unit = {},
@@ -125,7 +126,8 @@ fun HomeScreen(
     ScreenScaffold(
         title = "World Religion Reader",
         actions = {
-            IconButton(onClick = onChat) { Icon(AppIcons.Chat, contentDescription = "Chat and Lexicon") }
+            IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = "AI search") }
+            IconButton(onClick = onChat) { Icon(AppIcons.Chat, contentDescription = "Chat, Search and Lexicon") }
             IconButton(onClick = onBookmarks) { Icon(AppIcons.Bookmark, contentDescription = "Bookmarks") }
             IconButton(onClick = onSaved) { Icon(Icons.Filled.Star, contentDescription = "Saved translations") }
             IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }

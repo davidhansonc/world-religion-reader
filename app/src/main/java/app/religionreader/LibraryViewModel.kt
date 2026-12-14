@@ -86,13 +86,16 @@ class LibraryViewModel : ViewModel() {
     private var lexiconJob: Job? = null
 
     // ---- AI chat ----
-    val chats = ChatStore(viewModelScope, ai, ChatTools(
+    private val chatTools = ChatTools(
         library = { (state as? LibraryState.Ready)?.library },
         lexicon = { lexicon },
-    ))
+    )
+    val chats = ChatStore(viewModelScope, ai, chatTools)
+    /** AI search and word search (the Search tab). */
+    val search = app.religionreader.data.AiSearch(viewModelScope, ai, chatTools) { (state as? LibraryState.Ready)?.library }
     /** Where the reader is, for the chat (set by the reader screen). */
     var readingSpot: ReadingSpot? = null
-    /** Which of the two study tabs (chat, reference) the top-bar button opens. */
+    /** Which of the study tabs (chat, search, reference) the top-bar button opens. */
     var studyTab: String = "chat"
     /** The word or selection the Reference screen opens with. */
     var pendingReference: ReferenceRequest? by mutableStateOf(null)

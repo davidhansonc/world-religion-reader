@@ -70,7 +70,7 @@ private fun filterFor(languageName: String): String? {
  * The AI lives in Chat; each entry has "Ask in chat".
  */
 @Composable
-fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> Unit, onOpenChat: () -> Unit) {
+fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> Unit, onOpenChat: () -> Unit, onOpenSearch: () -> Unit = {}) {
     vm.studyTab = "reference"
     val req = remember { vm.pendingReference.also { vm.pendingReference = null } ?: ReferenceRequest("") }
     var query by rememberSaveable { mutableStateOf(req.query) }
@@ -113,7 +113,7 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
         onBack = onBack,
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
-            StudyTabs(1, onChat = onOpenChat, onReference = {})
+            StudyTabs(2, onChat = onOpenChat, onSearch = onOpenSearch, onReference = {})
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = query,
