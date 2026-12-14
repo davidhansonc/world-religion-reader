@@ -161,18 +161,25 @@ def load_shijing(w, corpora: Path):
 
 # ---- Daodejing ------------------------------------------------------------------------------------
 def parse_legge_ddj(text: str) -> dict[int, str]:
-    """Legge's Tao Te Ching (Gutenberg #216): chapters headed by their number."""
+    """Legge's Tao Teh King (Gutenberg #216): a chapter starts with its number before its first paragraph
+    number ("Ch. 1. 1. The Tao...", "2. 1. All in the world..."), or, for a one-paragraph chapter, with its
+    number after two blank lines."""
     body = pg.strip_boilerplate(text)
-    out: dict[int, str] = {}
-    pieces = re.split(r"^\s*(?:Chapter\s+)?(\d{1,2})\.?\s*$", body, flags=re.M)
-    if len(pieces) < 80:
-        pieces = re.split(r"^\s*(\d{1,2})\.\s+", body, flags=re.M)
-    for j in range(1, len(pieces) - 1, 2):
-        n = int(pieces[j])
-        t = " ".join(pieces[j + 1].split())
-        if 1 <= n <= 81 and t and n not in out:
-            out[n] = t
-    return out
+    out: dict[int, list[str]] = {}
+    expected, blanks, cur = 1, 0, None
+    for line in body.split("\n"):
+        if not line.strip():
+            blanks += 1
+            continue
+        m = re.match(r"^(?:Ch\.\s*)?(\d{1,2})\.\s+(1\.\s+)?(.*)$", line.strip())
+        if m and int(m.group(1)) == expected and (m.group(2) or blanks >= 2 or line.lstrip().startswith("Ch.")):
+            cur = expected
+            out[cur] = [(m.group(2) or "") + m.group(3)]
+            expected += 1
+        elif cur is not None and cur <= 81 and not re.match(r"^PART\s+\d+\.?$", line.strip()):
+            out[cur].append(line.strip())
+        blanks = 0
+    return {n: re.sub(r"\s+", " ", " ".join(ls)).strip() for n, ls in out.items() if 1 <= n <= 81}
 
 
 def load_daodejing(w, corpora: Path):
@@ -186,9 +193,6 @@ def load_daodejing(w, corpora: Path):
         w.passage(work, zh, "1", "Daodejing", str(i), t, "chinese")
     text = pg.text(216)
     if text:
-        body = pg.strip_boilerplate(text)
-        i = body.find("Tao that can be trodden")
-        db.NOTES["legge_ddj_sample"] = body[max(0, i - 1500): i + 2500] if i >= 0 else body[:4000]
         en = w.version(work, "legge", "English · James Legge 1891", "en", ENGLISH, license="Public domain",
                        source="Project Gutenberg #216")
         for n, t in sorted(parse_legge_ddj(text).items()):
