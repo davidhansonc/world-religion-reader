@@ -127,8 +127,27 @@ def parse_english(doc, fixed: int | None, word: str):
     return out
 
 
+def _raw_sample(path: str) -> str:
+    html = net.fetch(BASE + path, delay=1.0)
+    if not html:
+        return "missing"
+    t = html.decode("latin-1")
+    m = re.search(r">\s*1\.\s", t)
+    i = m.start() if m else len(t) // 3
+    return t[max(0, i - 600): i + 2400]
+
+
+def _links(path: str) -> list[str]:
+    d = _doc(path)
+    if d is None:
+        return ["missing"]
+    return [f"{a.get('href')} | {_text(a)[:40]}" for a in d.iter("a")][:40]
+
+
 def load(w: Writer, limit: int | None = None):
     notes = db.NOTES.setdefault("avesta", {})
+    notes["raw"] = {p: _raw_sample(p) for p in ("vendidad/vd1sbe.htm", "ka/yt5sbe.htm", "visperad/vrsbe.htm")}
+    notes["links"] = {p: _links(p) for p in ("yasna/y0to8.htm", "yasna/y28to34.htm", "ka/yt5.htm")}
     gid = w.group((TOP,), info={TOP: "The Avesta in transliteration, with the English of the Sacred Books of the East."})
     for key, title, info, word, pages in WORKS:
         work = w.work(gid, f"avesta.{key}", title, info=info, citation=f"{word.lower()}.verse")
