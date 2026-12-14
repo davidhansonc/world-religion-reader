@@ -98,6 +98,54 @@ def _sections(html: bytes):
             yield chapter, f"p{n_auto}", text
 
 
+def _structure(html: bytes, n: int = 30) -> list[str]:
+    """The first block elements of a page as tag:text, for the build report."""
+    doc = lxml.html.fromstring(html)
+    out = []
+    for el in doc.iter("h1", "h2", "h3", "h4", "p", "dd", "dt", "li", "blockquote", "pre", "td", "div", "br"):
+        t = " ".join((el.text_content() if el.tag != "br" else (el.tail or "")).split())
+        if t:
+            out.append(f"{el.tag}:{t[:70]}")
+        if len(out) >= n:
+            break
+    return out
+
+
+def survey(index_html: bytes, index_url: str):
+    """Section indexes linked from the main index, with their links and page structures (build report)."""
+    doc = lxml.html.fromstring(index_html)
+    sections = []
+    for a in doc.iter("a"):
+        href = (a.get("href") or "").split("#")[0]
+        if href.endswith("index.html") or href.endswith("/"):
+            full = urljoin(index_url, href)
+            if full.startswith(BASE) and full != index_url and full not in sections:
+                sections.append(full)
+    out = {}
+    for s in sections[:30]:
+        html = net.fetch(s, delay=1.0)
+        if not html:
+            continue
+        d = lxml.html.fromstring(html)
+        links = []
+        for a in d.iter("a"):
+            href = (a.get("href") or "").split("#")[0]
+            if href and href.endswith((".htm", ".html")):
+                links.append(f"{href} | {' '.join(a.text_content().split())[:50]}")
+        pages = {}
+        for l in links[:40]:
+            full = urljoin(s, l.split(" | ")[0])
+            if not full.startswith(s.rsplit("/", 1)[0] + "/"):
+                continue
+            h = net.fetch(full, delay=1.0)
+            if h:
+                pages[full] = _structure(h, 18)
+            if len(pages) >= 6:
+                break
+        out[s] = {"links": links[:120], "pages": pages}
+    return out
+
+
 def load(w: Writer, limit: int | None = None):
     notes = db.NOTES.setdefault("avesta", {"pages": [], "index": None})
     index = None
@@ -110,6 +158,10 @@ def load(w: Writer, limit: int | None = None):
         notes["index"] = "unreachable"
         return
     notes["index"] = index[0]
+    try:
+        notes["survey"] = survey(index[1], index[0])
+    except Exception as e:  # noqa: BLE001
+        notes["survey"] = str(e)
     pages = list(_pages(index[1], index[0]))
     gid_top = w.group((TOP,), info={TOP: "The Avesta and the Pahlavi books of the Zoroastrian tradition."})
     works = {}

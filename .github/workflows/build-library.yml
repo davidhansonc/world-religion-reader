@@ -84,8 +84,15 @@ jobs:
             --url "https://github.com/${{ github.repository }}/releases/download/$TAG/wrr.db.gz" \
             --out dist/manifest.json
 
+      # A partial build (some sources only) never replaces the library: only its report is published.
+      - name: Publish a partial build's report
+        if: github.event_name == 'workflow_dispatch' && inputs.only != ''
+        run: |
+          cp pipeline/build_report.json build_report_partial.json
+          gh release upload "$TAG" build_report_partial.json --clobber
+
       - name: Publish to the "library" release
-        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        if: (github.event_name != 'workflow_dispatch' || inputs.publish) && (inputs.only == '' || inputs.only == null)
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "Library" --latest=false --target "${{ github.sha }}" \
