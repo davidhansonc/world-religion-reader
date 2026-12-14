@@ -65,6 +65,15 @@ class Lexicon private constructor(private val db: SqlDb) {
         if (out.isEmpty()) {
             keys.forEach { k -> withoutPrefixes(k).forEach { exact(it) } }
         }
+        // Arabic: strip clitics, inflectional prefixes and suffixes, then try the bare root (e.g. يطمثهن -> طمث).
+        if (out.isEmpty()) {
+            for (k in keys.filter { isArabic(it) }) {
+                for (c in arabicCandidates(k)) {
+                    exact(c)
+                    if (out.size >= 6) break
+                }
+            }
+        }
         if (out.isEmpty()) {
             keys.filter { it.length >= 2 }.forEach { k ->
                 query("SELECT e.id, e.lexicon_id, e.headword, e.gloss, e.body FROM forms f JOIN entries e ON e.id = f.entry_id " +
@@ -123,6 +132,51 @@ class Lexicon private constructor(private val db: SqlDb) {
         private val HEB_PREFIX = setOf('ו', 'ה', 'ב', 'כ', 'ל', 'מ', 'ש', 'ܘ', 'ܕ', 'ܒ', 'ܠ', 'ܡ')
 
         private val AR_PREFIX = setOf('و', 'ف', 'ب', 'ل', 'ك')
+
+        private fun isArabic(k: String) = k.isNotEmpty() && k.all { it in '\u0600'..'\u06FF' }
+
+        private val AR_CLITIC = listOf("وال", "فال", "بال", "كال", "لل", "ال", "وب", "ول", "فب", "فل", "وس", "فس", "و", "ف", "ب", "ل", "ك", "س")
+        private val AR_IMPERF = listOf("ي", "ت", "ن", "ا")
+        private val AR_SUFFIX = listOf(
+            "تموهن", "تموها", "تموه", "كموه", "تمو", "هما", "كما", "تما", "تين", "تان", "يات", "هن", "هم", "كم", "كن",
+            "نا", "ني", "ها", "ات", "ون", "ين", "ان", "وا", "تم", "تن", "ية", "ه", "ك", "ي", "ة", "ت", "ن", "ا", "و",
+        )
+        private val AR_DERIV = listOf("است", "مست", "ان", "ات", "ت", "م", "ا")
+
+        /**
+         * Possible stems and roots of an Arabic word (folded, no vowels), best first: the word without clitics
+         * (و ف ب ل ك س, the article), without imperfect prefixes and pronoun / inflection suffixes, and the
+         * three-letter root left when long vowels and derivational prefixes (م ت ا است) are taken out.
+         */
+        fun arabicCandidates(key: String): List<String> {
+            val stems = LinkedHashSet<String>()
+            val bases = LinkedHashSet<String>().apply { add(key) }
+            for (c in AR_CLITIC) if (key.length - c.length >= 2 && key.startsWith(c)) bases.add(key.substring(c.length))
+            for (b in bases.toList()) for (p in AR_IMPERF) if (b.length - 1 >= 3 && b.startsWith(p)) bases.add(b.substring(1))
+            for (b in bases) {
+                stems.add(b)
+                for (sfx in AR_SUFFIX) if (b.length - sfx.length >= 2 && b.endsWith(sfx)) {
+                    val st = b.substring(0, b.length - sfx.length)
+                    stems.add(st)
+                    for (s2 in AR_SUFFIX) if (st.length - s2.length >= 2 && st.endsWith(s2)) stems.add(st.substring(0, st.length - s2.length))
+                }
+            }
+            val roots = LinkedHashSet<String>()
+            for (st in stems) {
+                val forms = LinkedHashSet<String>().apply { add(st) }
+                for (d in AR_DERIV) if (st.length - d.length >= 3 && st.startsWith(d)) forms.add(st.substring(d.length))
+                for (f in forms) {
+                    val core = f.first() + f.substring(1).filter { it !in "اوىي" }
+                    if (core.length == 3) roots.add(core)
+                    val noWeak = f.filter { it !in "اوىي" }
+                    if (noWeak.length == 3) roots.add(noWeak)
+                    if (f.length == 3) roots.add(f)
+                    if (f.length == 4 && f[2] == f[3]) roots.add(f.substring(0, 3))   // doubled last radical
+                }
+            }
+            val long = stems.filter { it != key && it.length >= 3 }.sortedByDescending { it.length }
+            return (long + roots + stems.filter { it.length == 2 }).distinct().take(80)
+        }
 
         /** Arabic: without و / ف, the article ال and the prepositions ب ل ك (e.g. وبالكتاب -> كتاب). */
         private fun arabicStems(key: String): List<String> {

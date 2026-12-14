@@ -66,6 +66,8 @@ class AiSettings {
 
     val hasKey: Boolean get() = apiKey.isNotBlank()
 
+    fun client(): AiClient = AiClient(apiKey, model)
+
     companion object {
         const val PREFS = "ai"   // keep in sync with res/xml backup rules
         const val DEFAULT_MODEL = "claude-opus-5-5"

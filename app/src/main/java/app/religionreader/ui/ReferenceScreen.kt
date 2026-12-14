@@ -78,6 +78,8 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
     var filter by rememberSaveable { mutableStateOf(filterFor(req.language)) }
     var results by remember { mutableStateOf<List<LexEntry>?>(null) }
     var english by remember { mutableStateOf<List<LexEntry>>(emptyList()) }
+    var aiLemmas by remember { mutableStateOf<List<String>?>(null) }
+    var aiBusy by remember { mutableStateOf(false) }
     val lexicon = vm.lexicon
     val langs = LANG_FILTERS.firstOrNull { it.first == filter }?.second.orEmpty()
     val languageName = filter ?: req.language.ifBlank { "the original language" }
@@ -103,8 +105,24 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
         val lx = lexicon ?: return@LaunchedEffect
         val q = submitted.trim()
         if (q.isEmpty()) { results = null; english = emptyList(); return@LaunchedEffect }
+        aiLemmas = null
         results = withContext(Dispatchers.IO) { lx.lookup(words(q), langs) }
         english = if (q.all { it.code < 0x250 }) withContext(Dispatchers.IO) { lx.searchEnglish(q, langs, 40) } else emptyList()
+        // Nothing for an inflected form: ask the AI for its dictionary forms (lemma, root) and look those up.
+        val nonEnglish = q.any { it.code >= 0x250 } || filter != null
+        if (results.isNullOrEmpty() && english.isEmpty() && nonEnglish && vm.ai.hasKey) {
+            aiBusy = true
+            try {
+                val lemmas = vm.ai.client().lemmas(q, languageName, req.context)
+                aiLemmas = lemmas
+                if (lemmas.isNotEmpty()) results = withContext(Dispatchers.IO) { lx.lookup(lemmas.flatMap { words(it) }.distinct(), langs) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            } finally {
+                aiBusy = false
+            }
+        }
     }
 
     ScreenScaffold(
@@ -149,6 +167,11 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
                             Text("Look up a word in ${lexicon.lexicons.size} open lexicons. Select a word in a text and choose Lexicon, " +
                                 "or type one here: in its own script (vowels and accents optional), in transliteration, " +
                                 "or an English word to find the words glossed that way.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else if (aiBusy) {
+                            Text("Not found as written; asking the AI for its dictionary form…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else if (!aiLemmas.isNullOrEmpty() && !results.isNullOrEmpty()) {
+                            Text("Dictionary form (AI): ${aiLemmas!!.joinToString(", ")}", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else if (results?.isEmpty() == true && english.isEmpty()) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
