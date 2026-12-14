@@ -97,7 +97,9 @@ class Lexicon private constructor(private val db: SqlDb) {
         fun open(file: File): Lexicon =
             Lexicon(Platform.openDb(file, readOnly = true))
 
-        private val FINALS = mapOf('ך' to 'כ', 'ם' to 'מ', 'ן' to 'נ', 'ף' to 'פ', 'ץ' to 'צ', 'ς' to 'σ')
+        private val FINALS = mapOf('ך' to 'כ', 'ם' to 'מ', 'ן' to 'נ', 'ף' to 'פ', 'ץ' to 'צ', 'ς' to 'σ',
+            'ٱ' to 'ا', 'ى' to 'ي', 'ی' to 'ي', 'ک' to 'ك')
+        private val DROP = setOf('ـ', 'ۥ', 'ۦ')
         private const val SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉"
 
         /** Same as fold() in pipeline/build_lexicon.py. */
@@ -111,6 +113,7 @@ class Lexicon private constructor(private val db: SqlDb) {
                 val sub = SUBSCRIPTS.indexOf(cp.toChar())
                 if (cp < 0x10000 && sub >= 0) cp = '0'.code + sub
                 if (cp == 'ₓ'.code) cp = 'x'.code
+                if (cp < 0x10000 && cp.toChar() in DROP) continue
                 if (cp < 0x10000) FINALS[cp.toChar()]?.let { cp = it.code }
                 if (Character.isLetter(cp) || Character.getType(cp) == Character.DECIMAL_DIGIT_NUMBER.toInt()) sb.appendCodePoint(cp)
             }
@@ -119,7 +122,21 @@ class Lexicon private constructor(private val db: SqlDb) {
 
         private val HEB_PREFIX = setOf('ו', 'ה', 'ב', 'כ', 'ל', 'מ', 'ש', 'ܘ', 'ܕ', 'ܒ', 'ܠ', 'ܡ')
 
+        private val AR_PREFIX = setOf('و', 'ف', 'ب', 'ل', 'ك')
+
+        /** Arabic: without و / ف, the article ال and the prepositions ب ل ك (e.g. وبالكتاب -> كتاب). */
+        private fun arabicStems(key: String): List<String> {
+            val out = ArrayList<String>()
+            var k = key
+            if (k.length > 2 && k[0] in "وف") { k = k.substring(1); out.add(k) }
+            if (k.length > 2 && k[0] in "بلك" ) { k = k.substring(1); out.add(k) }
+            if (k.length > 3 && k.startsWith("ال")) { k = k.substring(2); out.add(k) }
+            else if (k.length > 2 && k.startsWith("ل") && out.isNotEmpty()) { k = k.substring(1); out.add(k) }
+            return out
+        }
+
         private fun withoutPrefixes(key: String): List<String> {
+            if (key.isNotEmpty() && (key[0] in AR_PREFIX || key.startsWith("ال"))) return arabicStems(key)
             if (key.isEmpty() || key[0] !in HEB_PREFIX) return emptyList()
             val out = ArrayList<String>()
             var k = key

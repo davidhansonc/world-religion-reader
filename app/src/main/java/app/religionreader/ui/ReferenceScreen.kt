@@ -57,7 +57,7 @@ import kotlinx.coroutines.withContext
 /** Language filters: label -> codes. */
 private val LANG_FILTERS = listOf(
     "Arabic" to setOf("ar"), "Sanskrit" to setOf("sa"), "Pali" to setOf("pi"), "Chinese" to setOf("lzh", "zh"),
-    "Punjabi" to setOf("pa"), "Avestan" to setOf("ae", "pal"), "Greek" to setOf("grc"),
+    "Greek" to setOf("grc"),
 )
 
 private fun filterFor(languageName: String): String? {
@@ -82,7 +82,16 @@ fun ReferenceScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: ()
     val langs = LANG_FILTERS.firstOrNull { it.first == filter }?.second.orEmpty()
     val languageName = filter ?: req.language.ifBlank { "the original language" }
 
-    fun words(q: String) = (listOf(q) + q.split(Regex("[\\s,;:.·־׃]+"))).map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(9)
+    fun words(q: String): List<String> {
+        val base = (listOf(q) + q.split(Regex("[\\s,;:.·־׃،؛।॥，。、；：！？「」『』]+"))).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        // Chinese is written without spaces: also try the words of 2-4 characters and each character
+        val han = q.filter { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN }
+        if (han.isEmpty()) return base.take(9)
+        val cjk = ArrayList<String>()
+        val h = han.take(16)
+        for (n in 4 downTo 1) for (i in 0..h.length - n) cjk.add(h.substring(i, i + n))
+        return (base.take(3) + cjk).distinct().take(60)
+    }
 
     fun askInChat(entries: List<LexEntry>) {
         val word = submitted.ifBlank { query }

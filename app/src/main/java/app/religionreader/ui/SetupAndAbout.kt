@@ -160,5 +160,8 @@ private val SOURCES = listOf(
     "Chinese classics" to "Analects in Chinese and English from James Legge's Chinese Classics (Project Gutenberg, public " +
         "domain); Mencius, the Great Learning, the Doctrine of the Mean and the Book of Odes from chinese-poetry (MIT); " +
         "the Daodejing from openbilly/daodejing_json with Legge's English (Project Gutenberg).",
-    "Lexicons (Reference)" to "A separate download, where available. Reference lists each lexicon with its license.",
+    "Lexicons (Reference)" to "A separate download: Lane's Arabic-English Lexicon (Perseus); Monier-Williams, Macdonell and Apte " +
+        "(Cologne Digital Sanskrit Dictionaries); NCPED, Digital Pali Dictionary (CC BY-NC), PTS Pali-English Dictionary and " +
+        "Dictionary of Pali Proper Names (SuttaCentral); CC-CEDICT (CC BY-SA) and Unihan for Chinese; Abbott-Smith and Dodson " +
+        "for Greek. No open lexicon was found for Avestan or Gurmukhi. Reference lists each lexicon with its license.",
 )

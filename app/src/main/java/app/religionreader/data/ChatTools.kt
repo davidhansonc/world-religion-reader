@@ -82,14 +82,14 @@ class ChatTools(
                 .put("to_ref", str("Last passage ref (optional)"))
                 .put("versions", JSONObject().put("type", "array").put("items", str("Version key")).put("description", "Version keys (optional)")),
             required = listOf("work_key")))
-        .put(tool("lookup_lexicon", "Look words up in the app's open lexicons (BDB, Strong's, Jastrow, Payne Smith, Jennings, " +
-            "Lewis & Short, LSJ, Middle Liddell, Abbott-Smith, Dodson, the Coptic Dictionary Online, and the ORACC Sumerian, " +
-            "Akkadian and other glossaries). Give dictionary forms (lemmas) in the word's own script; for cuneiform languages " +
-            "use the transliterated citation form or an attested form (e.g. 'šarru', 'lugal', 'šar-ru-um'). Matching ignores " +
+        .put(tool("lookup_lexicon", "Look words up in the app's open lexicons (Lane's Arabic-English Lexicon; Monier-Williams, Macdonell and " +
+            "Apte for Sanskrit; NCPED, the Digital Pali Dictionary, the PTS dictionary and the Dictionary of Pali Proper Names; " +
+            "CC-CEDICT and Unihan for Chinese; Abbott-Smith and Dodson for Greek). Give dictionary forms (lemmas) in the " +
+            "word's own script (Arabic words or roots in Arabic letters; Sanskrit in IAST or Devanagari; Pali in roman). Matching ignores " +
             "vowel points, accents and case. Returns the entries' full text.",
             props = JSONObject()
                 .put("words", JSONObject().put("type", "array").put("items", str("A word or lemma")))
-                .put("language", str("Optional language code to limit the lexicons: hbo arc syc grc lat cop sux akk elx hit uga")),
+                .put("language", str("Optional language code to limit the lexicons: ar sa pi lzh grc")),
             required = listOf("words")))
         .put(tool("search_lexicon_english", "Find lexicon entries whose short English gloss contains a word or phrase, " +
             "e.g. to find the Akkadian or Hebrew words for 'king'.",
@@ -223,11 +223,10 @@ class ChatTools(
             .filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
             .lowercase().replace('ς', 'σ')
 
-        /** Language codes a lookup in [code] should search (Hebrew and Aramaic lexicons overlap). */
+        /** Language codes a lookup in [code] should search (Classical and modern Chinese share lexicons). */
         fun langSet(code: String): Set<String> = when (code) {
-            "hbo", "he", "arc" -> setOf("hbo", "arc")
-            "nlc", "akk" -> setOf("akk")
-            "syc", "syr" -> setOf("syc")
+            "lzh", "zh" -> setOf("lzh", "zh")
+            "pra" -> setOf("pi", "sa")
             else -> setOf(code)
         }
 

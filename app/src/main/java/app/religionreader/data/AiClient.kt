@@ -204,11 +204,10 @@ class AiClient(private val apiKey: String, private val model: String) {
             appendLine()
             append(
                 "Give the dictionary headword (lemma) of each content word, in the form standard lexicons list it, in the " +
-                    "word's own script: for Arabic the root and the dictionary form as in Lane or Wehr, for Sanskrit the stem as in " +
-                    "Monier-Williams, for Pali as in the PTS dictionary, for Chinese the character; for Hebrew and Aramaic the vocalized form as in BDB or Jastrow (verbs as the 3ms perfect " +
-                    "of the root), for Syriac the form in Payne Smith, for Greek the lexical form as in LSJ, for Latin the " +
-                    "first principal part as in Lewis & Short, for Coptic the Sahidic form as in Crum, for Sumerian and Akkadian " +
-                    "the ORACC citation form in transliteration (e.g. šarru, alāku, lugal). For cuneiform signs, first read them. " +
+                    "word's own script: for Arabic the vocalized dictionary form as in Lane (verbs as the 3ms perfect) and also the bare " +
+                    "root in Arabic letters (e.g. كَتَبَ and كتب), for Sanskrit the stem as in Monier-Williams in IAST and in Devanagari, " +
+                    "for Pali the stem as in the PTS dictionary in roman script with diacritics, for classical Chinese the word or " +
+                    "character as written (traditional), for Greek the lexical form as in LSJ. " +
                     "When a form has two plausible lemmas, give both. At most 8 lemmas, in the order of the words.",
             )
         }
@@ -291,8 +290,8 @@ class AiClient(private val apiKey: String, private val model: String) {
                 "If the selection has more than 15 words, parse only the first 15 and say so."
         AiAction.Define ->
             "For each distinct content word in the selection, give the lemma, a concise dictionary definition in the " +
-                "manner of the standard lexicon for $lang (for example HALOT or BDB for Hebrew, CAD for Akkadian, " +
-                "Payne Smith for Syriac), and say which sense applies here. One short paragraph per lemma."
+                "manner of the standard lexicon for $lang (for example Lane for Arabic, Monier-Williams for Sanskrit, the PTS " +
+                "dictionary for Pali), and say which sense applies here. One short paragraph per lemma."
         AiAction.Explain ->
             "Explain the selected $lang words in their context for a careful reader of the original text: what they say, " +
                 "how the grammar and the key words shape the meaning here (word order, verb forms, particles, idiom), and any " +

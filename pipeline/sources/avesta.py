@@ -26,7 +26,8 @@ YASNA_PARTS = ["y0to8", "y9to11", "y12", "y13to27", "y28to34", "y35to42", "y43to
 WORKS = [
     ("yasna", "Yasna", "The main liturgy, in 72 chapters (hās); chapters 28-34 and 43-53 are the Gathas of Zarathushtra. "
      "English: L. H. Mills (SBE 31).", "Yasna",
-     [(f"yasna/{p}.htm", "auto", None) for p in YASNA_PARTS]),
+     # the per-part English pages moved into one page, yasna.htm (with anchors per chapter)
+     [(None, "yasna/yasna.htm", None)] + [(f"yasna/{p}.htm", "auto", None) for p in YASNA_PARTS]),
     ("visperad", "Visperad", "Additions to the Yasna liturgy. English: L. H. Mills (SBE 31).", "Visperad",
      [("visperad/visperad.htm", "visperad/vrsbe.htm", None)]),
     ("vendidad", "Vendidad", "The law against the demons, in 22 chapters (fargards). English: J. Darmesteter (SBE 4).", "Fargard",
@@ -196,6 +197,9 @@ def load(w: Writer, limit: int | None = None):
                            license=LICENSE_AV, source="avesta.org")
             for ch, v, t in rows_av:
                 w.passage(work, av, str(ch), f"{word} {ch}", v, t, "avesta")
+        seen: set = set()
+        rows_en = [r for r in rows_en if (r[0], r[1]) not in seen and not seen.add((r[0], r[1]))]
+        rows_en.sort(key=lambda r: (r[0], int(r[1])))
         if rows_en:
             en = w.version(work, "en", "English · Sacred Books of the East", "en", ENGLISH,
                            license=LICENSE_EN, source="avesta.org")
