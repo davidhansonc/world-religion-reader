@@ -185,6 +185,9 @@ def load(w: Writer, limit: int | None = None):
                     r = parse_english(d, fixed, word)
                     if not r:
                         stats["missing"].append(e_path + " (no verses)")
+                        if len(stats.setdefault("unparsed", {})) < 3:
+                            d2 = _doc(e_path)
+                            stats["unparsed"][e_path] = [l[:90] for l in _lines(d2)[10:70]] if d2 is not None else []
                     rows_en += r
             if limit and len(rows_av) + len(rows_en) > limit * 50:
                 break
