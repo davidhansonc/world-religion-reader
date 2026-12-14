@@ -1,0 +1,55 @@
+name: Mac build
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths-ignore: ["pipeline/**", "**.md", "LICENSES/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # Apple Silicon (M1 and later).
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the app
+        run: |
+          chmod +x gradlew
+          ./gradlew :desktop:createDistributable -PdesktopOnly=true \
+            -PlibraryManifestUrl="https://github.com/${{ github.repository }}/releases/download/library/manifest.json"
+
+      # Ad-hoc signature: without one, macOS calls a downloaded Apple Silicon app "damaged".
+      # With it, the first launch needs Control-click > Open (or Privacy & Security > Open Anyway).
+      - name: Sign (ad hoc) and make the disk image
+        run: |
+          APP="desktop/build/compose/binaries/main/app/World Religion Reader.app"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict "$APP"
+          mkdir dmg
+          cp -R "$APP" dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "World Religion Reader" -srcfolder dmg -ov -format UDZO world-religion-reader-mac.dmg
+
+      # The newest build is kept on the "app" release, beside the Android APK.
+      - name: Publish to the "app" release
+        if: github.event_name != 'pull_request'
+        run: |
+          if ! gh release view app >/dev/null 2>&1; then
+            gh release create app --title "App (latest build)" --latest=false --target "${{ github.sha }}" \
+              --notes "The newest builds: world-religion-reader.apk (Android) and world-religion-reader-mac.dmg (Mac, Apple Silicon)."
+          fi
+          gh release upload app world-religion-reader-mac.dmg --clobber

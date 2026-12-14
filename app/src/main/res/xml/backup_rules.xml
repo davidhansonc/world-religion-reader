@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: back up reading positions, never the API key or the library. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="ai.xml" />
+    <exclude domain="file" path="wrr.db" />
+    <exclude domain="file" path="lexicon.db" />
+</full-backup-content>
