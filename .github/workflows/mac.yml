@@ -1,10 +1,7 @@
 name: Mac build
 
+# Paused at David's request: run it by hand (Actions > Mac build > Run workflow) when a Mac build is wanted.
 on:
-  push:
-    branches: [main, "claude/**"]
-    paths-ignore: ["pipeline/**", "**.md", "LICENSES/**"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
