@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 import pg
+import db
 from db import ENGLISH, ORIGINAL, Writer
 
 CONF = "Confucianism"
@@ -185,6 +186,9 @@ def load_daodejing(w, corpora: Path):
         w.passage(work, zh, "1", "Daodejing", str(i), t, "chinese")
     text = pg.text(216)
     if text:
+        body = pg.strip_boilerplate(text)
+        i = body.find("Tao that can be trodden")
+        db.NOTES["legge_ddj_sample"] = body[max(0, i - 1500): i + 2500] if i >= 0 else body[:4000]
         en = w.version(work, "legge", "English · James Legge 1891", "en", ENGLISH, license="Public domain",
                        source="Project Gutenberg #216")
         for n, t in sorted(parse_legge_ddj(text).items()):
