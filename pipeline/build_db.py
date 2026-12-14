@@ -92,7 +92,8 @@ def main():
     w.finish({"built_at": built, "corpus_versions": sources_line})
     os.replace(tmp, out)
     report = {"built_at": built, "totals": totals, "works_by_collection": by_top,
-              "passages_by_source": w.counts, "links": links, "seconds": timings, "errors": errors}
+              "passages_by_source": w.counts, "links": links, "seconds": timings, "errors": errors,
+              "notes": __import__("db").NOTES}
     Path(a.report).write_text(json.dumps(report, indent=1, ensure_ascii=False))
     print(json.dumps(report, indent=1, ensure_ascii=False))
     print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB)")

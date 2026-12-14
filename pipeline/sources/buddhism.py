@@ -42,11 +42,11 @@ NAMES = {
     "pli-tv-kd": ("Khandhaka", "Chapters"), "pli-tv-pvr": ("Parivāra", "Compendium"),
     "pli-tv-bu-pm": ("Bhikkhu Pātimokkha", "Monks' Code"), "pli-tv-bi-pm": ("Bhikkhunī Pātimokkha", "Nuns' Code"),
     # Chinese
-    "da": ("Dīrghāgama 長阿含經", "Long Discourses (Chinese)"), "ma": ("Madhyamāgama 中阿含經", "Middle Discourses (Chinese)"),
-    "sa": ("Saṁyuktāgama 雜阿含經", "Linked Discourses (Chinese)"), "ea": ("Ekottarikāgama 增壹阿含經", "Numbered Discourses (Chinese)"),
-    "lzh-minor": ("Minor sutras", "Other early sutras (Chinese)"),
-    "lzh-dk": ("Dharmaskandha 阿毘達磨法蘊足論", "Abhidharma (Chinese)"),
-    "sag": ("Saṅgītiparyāya", "Abhidharma (Chinese)"), "sg": ("Saṅgītiparyāya", "Abhidharma (Chinese)"),
+    "da": ("Dīrghāgama 長阿含經", "Long Discourses"), "ma": ("Madhyamāgama 中阿含經", "Middle Discourses"),
+    "sa": ("Saṁyuktāgama 雜阿含經", "Linked Discourses"), "ea": ("Ekottarikāgama 增壹阿含經", "Numbered Discourses"),
+    "lzh-minor": ("Minor sutras", "Other early sutras"),
+    "lzh-dk": ("Dharmaskandha 阿毘達磨法蘊足論", "Abhidharma"),
+    "sag": ("Saṅgītiparyāya", "Abhidharma"), "sg": ("Saṅgītiparyāya", "Abhidharma"),
 }
 
 _NAT = re.compile(r"(\d+)")
@@ -108,7 +108,19 @@ def load(w: Writer, corpora: Path, limit: int | None = None):
 
 
 def _load_tree(w, base, root_dir: Path, code, lang_label, lang, top, trans, limit):
-    files = sorted(root_dir.rglob("*_root-*.json"), key=lambda p: natkey(str(p.relative_to(root_dir))))
+    top_order = {"sutta": 0, "vinaya": 1, "abhidhamma": 2}
+    nikaya_order = {"dn": 0, "mn": 1, "sn": 2, "an": 3, "kn": 4, "da": 0, "ma": 1, "sa": 2, "ea": 3}
+    kn_order = {k: i for i, k in enumerate(["kp", "dhp", "ud", "iti", "snp", "vv", "pv", "thag", "thig", "tha-ap",
+                                            "thi-ap", "bv", "cp", "ja", "mnd", "cnd", "ps", "ne", "pe", "mil"])}
+
+    def order(p: Path):
+        parts = p.relative_to(root_dir).parts
+        a = top_order.get(parts[0], 9)
+        b = nikaya_order.get(parts[1], 9) if len(parts) > 2 else 0
+        c = kn_order.get(parts[2], 99) if len(parts) > 3 and parts[1] == "kn" else 0
+        return (a, b, c, natkey(str(p.relative_to(root_dir))))
+
+    files = sorted(root_dir.rglob("*_root-*.json"), key=order)
     by_dir: dict[Path, list[Path]] = {}
     for f in files:
         by_dir.setdefault(f.parent, []).append(f)

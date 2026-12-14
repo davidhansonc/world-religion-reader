@@ -11,6 +11,9 @@ from dataclasses import dataclass, field
 
 SCHEMA_VERSION = 1
 
+# Diagnostics a source wants in the build report (build_report.json "notes").
+NOTES: dict = {}
+
 SCHEMA = """
 CREATE TABLE groups (
     id INTEGER PRIMARY KEY,

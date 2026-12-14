@@ -218,7 +218,9 @@ def load_sama(w, d: Path):
         roman = v["book"].replace("Book ", "")
         book = f"{part}.{roman}.{v['chapter'].replace('Chapter ', '')}"
         label = f"{'First' if part == '1' else 'Second'} Part, Book {roman}, {v['chapter']}"
-        w.passage(work, en, book, label, f"{v['section'].replace('Decade ', '')}.{v['hymn']}.{v['verse']}", v["text"], "hinduism")
+        dec = (v.get("section") or "").replace("Decade ", "")
+        ref = f"{dec}.{v['hymn']}.{v['verse']}" if dec else f"{v['hymn']}.{v['verse']}"
+        w.passage(work, en, book, label, ref, v["text"], "hinduism")
 
 
 def load_manas(w, d: Path):
