@@ -79,7 +79,7 @@ fun GoToDialog(library: Library, onOpen: (GoToHit) -> Unit, onDismiss: () -> Uni
                     value = input,
                     onValueChange = { input = it },
                     singleLine = true,
-                    placeholder = { Text("Gen 12:6, m. Ber 1:1, 4Q174, P456183…") },
+                    placeholder = { Text("Quran 2:255, Gita 2:47, 1 Nephi 3:7…") },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { hits?.firstOrNull()?.let(onOpen) }),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),

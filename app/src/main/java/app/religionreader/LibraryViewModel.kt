@@ -70,6 +70,7 @@ class LibraryViewModel : ViewModel() {
     val ai = AiSettings()
     val keysBackup = KeysBackup(ai, prefs)
     val translations = TranslationStore()
+    val bookmarks = app.religionreader.data.BookmarkStore()
     /** Runs AI translations; lives here so a chapter keeps translating when you leave the reader. */
     val translator = Translator(translations, ai, viewModelScope)
 

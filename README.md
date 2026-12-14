@@ -1,29 +1,25 @@
 # World Religion Reader
 
-An Android and Mac reader for ancient Near Eastern texts in their original languages, with their ancient
-translations and modern English translations where open ones exist, read side by side.
+An Android and Mac reader for the scriptures of the world's religions (besides Judaism and Christianity,
+which have their own reader) in their original languages, with open English translations side by side.
 Where there is no English, Claude (with your own Anthropic API key) translates a passage or a whole
 chapter into English or first-century Koine Greek, and the translations are saved on the device.
+Bookmarks (with notes) are kept on the device too, and can be exported and imported.
 
 ## What's in the library
 
-- Hebrew Bible: Westminster Leningrad Codex, with the Septuagint, Vulgate, Peshitta, Targums
-  (Onkelos, Jonathan, Jerusalem, Neofiti and others from Sefaria), Dead Sea Scrolls readings,
-  and JPS 1917, Brenton, Douay-Rheims and Etheridge in English. Deuterocanonical books with LXX,
-  Vulgate, Peshitta, Brenton and Douay-Rheims.
-- Dead Sea Scrolls (non-biblical and biblical), line by line.
-- Rabbinic literature from Sefaria: Mishnah, Tosefta, both Talmuds, halakhic midrash, Midrash Rabbah
-  and more, with English where an open translation exists.
-- Coptic (in Coptic script) from Coptic SCRIPTORIUM: the Sahidic and Bohairic Old Testament as
-  versions of the Bible books, the Bohairic New Testament, Shenoute and Besa, the Gospel of Thomas,
-  Pistis Sophia, lives of saints and martyrs, homilies and papyri, with English where it exists.
-- Cuneiform: ORACC projects (Akkadian, Sumerian and more, with English), the ETCSL corpus of
-  Sumerian literature (with translations), and CDLI transliterations. Each text is also shown in
-  cuneiform signs, generated from the transliteration with the ORACC Sign List (CC0) and displayed
-  with the bundled Noto Sans Cuneiform font.
+- Islam: the Qur'an (Arabic, transliteration; Pickthall, Yusuf Ali 1934, Palmer, Rodwell, Sale) and the
+  hadith collections (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah, Muwatta, forty-hadith books)
+  in Arabic and English.
+- Latter-day Saints: Book of Mormon, Doctrine and Covenants, Pearl of Great Price.
+- Buddhism: the Pali Canon with Sujato's and Brahmali's English (CC0), and the Chinese Agamas.
+- Hinduism: Rigveda (Devanagari, Latin, Griffith), Atharvaveda, Yajurveda, Samaveda (Griffith), Bhagavad Gita,
+  Valmiki Ramayana, Mahabharata (critical edition), Ramcharitmanas.
+- Sikhism: Guru Granth Sahib, Dasam Granth, Sarbloh Granth, Bhai Gurdas, Bhai Nand Lal, with English.
+- Confucianism and Daoism: Analects (with Legge), Mencius, Great Learning, Doctrine of the Mean, Book of Odes,
+  Daodejing (with Legge).
 
-Each version shows its source and license in the reader's Versions panel. Some sources are
-CC BY-NC (non-commercial).
+Each version shows its source and license in the reader's Versions panel.
 
 ## How it is built
 
@@ -35,5 +31,4 @@ CC BY-NC (non-commercial).
 - `desktop/` is the Mac app: the same screens on Compose for Desktop (see `desktop/README.md`).
   The **Mac build** workflow publishes `world-religion-reader-mac.dmg` to the `app` release.
 
-While this repository is private, the app needs a GitHub token (Settings, or the first-launch
-screen) to download the library.
+

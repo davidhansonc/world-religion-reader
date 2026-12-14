@@ -12,10 +12,11 @@ class ChatTools(
 ) {
     fun system(spot: ReadingSpot?, divineName: String): String = buildString {
         append(
-            "You are a study companion inside World Religion Reader, an ${Platform.appKind} app with texts of the ancient Near East in their " +
-                "original languages, the ancient translations and modern English: the Hebrew Bible, Septuagint, Vulgate, " +
-                "Peshitta, Targums, Dead Sea Scrolls, Mishnah, Talmuds, Midrash, Coptic texts, and Sumerian, Akkadian and " +
-                "other cuneiform texts from ORACC, ETCSL and CDLI (in transliteration, with generated cuneiform signs). " +
+            "You are a study companion inside World Religion Reader, an ${Platform.appKind} app with the scriptures of the " +
+                "world's religions (besides Judaism and Christianity) in their original languages with open English translations: " +
+                "the Qur'an and the hadith collections, the Latter-day Saint scriptures, the Pali Canon and the Chinese Agamas, " +
+                "the Vedas, the Bhagavad Gita, the Ramayana and Mahabharata, the Guru Granth Sahib and other Sikh scripture, " +
+                "the Confucian classics and the Daodejing, the Avesta, and more. " +
                 "Talk with the reader about these texts and their languages. Use the tools to look things up in the app's own " +
                 "texts and lexicons: do not rely on memory for what a passage or a lexicon entry says, read it. ",
         )
@@ -36,7 +37,7 @@ class ChatTools(
             "Link the reader to passages in the app: write [label](open:WORK_KEY|BOOK_REF|REF) or, to show one version " +
                 "beside the main text, [label](open:WORK_KEY|BOOK_REF|REF|VERSION_KEY), with the keys exactly as the tools " +
                 "give them (BOOK_REF empty for a work with a single book). Tapping the link opens the reader there. Link every " +
-                "passage you point to; use go_to to turn any reference (Bible, rabbinic, cuneiform, ETCSL, Dead Sea Scrolls) into links, and for a Bible verse to see every version and manuscript that has it. ",
+                "passage you point to; use go_to to turn any reference (a title followed by chapter and verse, e.g. 'Quran 2:255', 'Gita 2:47', '1 Nephi 3:7') into links. ",
         )
         append(
             "When you translate, put plausible alternative renderings in square brackets after your preferred one. " +
@@ -54,7 +55,7 @@ class ChatTools(
             "P-, Q- and X-numbers ('P456183 o 5'), ETCSL numbers ('c.1.8.1.5 10'), Dead Sea Scroll sigla ('4Q174 f1_2i 3', " +
             "'1QS 3:13') and any title followed by chapter, tablet or line. For a Bible verse it lists every version and " +
             "manuscript in the app that has it, Dead Sea Scrolls included. Returns ready-made links. Prefer this to find_verse.",
-            props = JSONObject().put("reference", str("The reference, e.g. 'Gen 12:6', 'Ps 22:1 LXX', 'm. Avot 1:1', 'Q002575'")),
+            props = JSONObject().put("reference", str("The reference, e.g. 'Quran 2:255', 'Gita 2:47', 'Analects 1:1', 'Bukhari 1 1'")),
             required = listOf("reference")))
         .put(tool("search_titles", "Search the titles of the works in the library (all collections). Matching ignores accents and case. " +
             "Returns up to 30 works with their work key, title and collection.",

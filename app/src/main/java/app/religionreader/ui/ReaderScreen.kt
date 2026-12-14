@@ -1,5 +1,7 @@
 package app.religionreader.ui
 
+import app.religionreader.data.Bookmark
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -176,6 +178,7 @@ private fun ReaderMenu(
         if (ctx != null) {
             DropdownMenuItem(text = { Text("Versions…") }, onClick = onVersions)
             DropdownMenuItem(text = { Text("Go to…") }, onClick = onGoTo)
+            DropdownMenuItem(text = { Text("Bookmark this place") }, onClick = { onDismiss(); chapterRequests.value = "bookmark" to "" })
             val mapUrl = rememberQuery(ctx.work.key, ctx.book.ref) { GoTo.mapLink(library, ctx.work.key, ctx.book.ref, null) }
             if (mapUrl != null) DropdownMenuItem(text = { Text("Places on the map") }, onClick = { onDismiss(); Platform.openExternal(mapUrl, "Ancient Maps") })
             HorizontalDivider()
@@ -251,6 +254,22 @@ private fun ReaderBody(
 
     val chapterSource = remember(byVersion, sourceVersion) { byVersion[sourceVersion.id] }
 
+    val bookmarks = vm.bookmarks
+    val marked by produceState<Set<String>>(emptySet(), workKey, bookRef, bookmarks.revision) {
+        value = bookmarks.refs(workKey, bookRef)
+    }
+    fun toggleBookmark(row: AlignedRow, add: Boolean = row.ref !in marked) {
+        scope.launch {
+            if (add) {
+                val snippet = (row.cells[primary.id] ?: row.cells.values.firstOrNull())?.text.orEmpty()
+                bookmarks.add(Bookmark(workKey, bookRef, row.ref, ctx.work.title, ctx.book.label, snippet, "",
+                    System.currentTimeMillis()))
+            } else {
+                bookmarks.remove(workKey, bookRef, row.ref)
+            }
+        }
+    }
+
     var passageTarget by remember { mutableStateOf<PassageTarget?>(null) }
     var aiTarget by remember { mutableStateOf<AiTarget?>(null) }
     var ask by remember { mutableStateOf<ChapterAsk?>(null) }
@@ -286,6 +305,10 @@ private fun ReaderBody(
     LaunchedEffect(request) {
         val (action, code) = request ?: return@LaunchedEffect
         chapterRequests.value = null
+        if (action == "bookmark") {
+            rows.getOrNull(listState.firstVisibleItemIndex)?.let { toggleBookmark(it, add = true) }
+            return@LaunchedEffect
+        }
         val target = Target.of(code) ?: return@LaunchedEffect
         when (action) {
             "translate" -> {
@@ -346,6 +369,7 @@ private fun ReaderBody(
                             parallel = parallel,
                             mine = if (layers.showMine) mineByRef[row.ref].orEmpty() else emptyMap(),
                             fontSize = fontSize,
+                            bookmarked = row.ref in marked,
                             onRef = { passageTarget = PassageTarget(row) },
                         )
                     }
@@ -406,6 +430,8 @@ private fun ReaderBody(
             onCopy = { text ->
                 clipboard.setText(AnnotatedString(text))
             },
+            bookmarked = t.row.ref in marked,
+            onToggleBookmark = { toggleBookmark(t.row) },
             onOpenSettings = { passageTarget = null; onOpenSettings() },
             onDismiss = { passageTarget = null },
         )
@@ -523,16 +549,21 @@ private fun RowBlock(
     parallel: List<Version>,
     mine: Map<Target, SavedTranslation>,
     fontSize: Float,
+    bookmarked: Boolean,
     onRef: () -> Unit,
 ) {
     val main = row.cells[primary.id]
     Column(Modifier.fillMaxWidth().padding(bottom = (fontSize * 0.7f).dp)) {
-        Text(
-            row.ref,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.clickable(onClick = onRef).padding(vertical = 2.dp),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(onClick = onRef)) {
+            Text(
+                row.ref,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(vertical = 2.dp),
+            )
+            if (bookmarked) Icon(AppIcons.Bookmark, contentDescription = "Bookmarked",
+                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp).size(14.dp))
+        }
         if (main != null) VersionText(main, primary, fontSize, tag = null)
         parallel.forEach { v -> row.cells[v.id]?.let { VersionText(it, v, fontSize * 0.82f, tag = versionTag(v)) } }
         Target.entries.forEach { t ->
@@ -696,6 +727,8 @@ private fun PassageSheet(
     onDelete: (Target) -> Unit,
     onSaveEdit: (Target, String) -> Unit,
     onCopy: (String) -> Unit,
+    bookmarked: Boolean,
+    onToggleBookmark: () -> Unit,
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -793,6 +826,11 @@ private fun PassageSheet(
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onToggleBookmark) {
+                    Icon(if (bookmarked) AppIcons.Bookmark else AppIcons.BookmarkBorder, contentDescription = null,
+                        modifier = Modifier.size(18.dp))
+                    Text(if (bookmarked) " Bookmarked" else " Bookmark")
+                }
                 TextButton(onClick = {
                     onCopy(buildString {
                         append(row.ref)

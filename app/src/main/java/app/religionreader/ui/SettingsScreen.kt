@@ -188,7 +188,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                "Used when translating Hebrew and Aramaic texts into Koine. Default: ${AiSettings.DEFAULT_DIVINE_NAME}.",
+                "Used for the God of Israel when a text names him and you translate into Koine. Default: ${AiSettings.DEFAULT_DIVINE_NAME}.",
                 style = MaterialTheme.typography.bodySmall,
             )
 

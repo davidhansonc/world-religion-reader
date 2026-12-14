@@ -107,6 +107,7 @@ fun HomeScreen(
     onWork: (Work) -> Unit,
     onContinue: (Long) -> Unit,
     onSaved: () -> Unit,
+    onBookmarks: () -> Unit = {},
     onAbout: () -> Unit,
     onSettings: () -> Unit,
     onChat: () -> Unit = {},
@@ -125,6 +126,7 @@ fun HomeScreen(
         title = "World Religion Reader",
         actions = {
             IconButton(onClick = onChat) { Icon(AppIcons.Chat, contentDescription = "Chat and Lexicon") }
+            IconButton(onClick = onBookmarks) { Icon(AppIcons.Bookmark, contentDescription = "Bookmarks") }
             IconButton(onClick = onSaved) { Icon(Icons.Filled.Star, contentDescription = "Saved translations") }
             IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
             IconButton(onClick = onAbout) { Icon(Icons.Filled.Info, contentDescription = "About") }
@@ -133,7 +135,7 @@ fun HomeScreen(
         if (groups == null) return@ScreenScaffold Loading(padding)
         // The search box sits above the list so typing never rebuilds it (which would drop focus).
         Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
-            SearchField(filter, { filter = it }, "Search titles or go to Gen 12:6")
+            SearchField(filter, { filter = it }, "Search titles or go to Quran 2:255")
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = padding.calculateBottomPadding())) {
                 if (folded.length >= 2) {
                     val r = results.orEmpty()

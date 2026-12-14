@@ -127,8 +127,8 @@ fun ChatScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpenSettings: () -> U
                 if (turns.isEmpty()) {
                     item {
                         Text(
-                            "Ask anything about the texts and their languages: what a line of Gilgamesh says, how a Hebrew verb " +
-                                "is built, how the Targum renders a verse, the Akkadian words for “king”. The AI can open any text " +
+                            "Ask anything about the texts and their languages: what a verse of the Qur'an says, how a Sanskrit compound " +
+                                "is built, how two translations of the Dhammapada differ, the Pali words for “mind”. The AI can open any text " +
                                 "in the library and look words up in the lexicons. Uses your API key.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

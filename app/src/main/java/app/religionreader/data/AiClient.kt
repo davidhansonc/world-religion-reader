@@ -204,7 +204,8 @@ class AiClient(private val apiKey: String, private val model: String) {
             appendLine()
             append(
                 "Give the dictionary headword (lemma) of each content word, in the form standard lexicons list it, in the " +
-                    "word's own script: for Hebrew and Aramaic the vocalized form as in BDB or Jastrow (verbs as the 3ms perfect " +
+                    "word's own script: for Arabic the root and the dictionary form as in Lane or Wehr, for Sanskrit the stem as in " +
+                    "Monier-Williams, for Pali as in the PTS dictionary, for Chinese the character; for Hebrew and Aramaic the vocalized form as in BDB or Jastrow (verbs as the 3ms perfect " +
                     "of the root), for Syriac the form in Payne Smith, for Greek the lexical form as in LSJ, for Latin the " +
                     "first principal part as in Lewis & Short, for Coptic the Sahidic form as in Crum, for Sumerian and Akkadian " +
                     "the ORACC citation form in transliteration (e.g. šarru, alāku, lugal). For cuneiform signs, first read them. " +
@@ -353,12 +354,11 @@ class AiClient(private val apiKey: String, private val model: String) {
                 "alternatives, not mere synonyms; most sentences need none."
 
         fun system(language: String) = """
-            You are an expert philologist and translator of the languages of the ancient Near East: Biblical Hebrew and
-            Aramaic, Syriac, rabbinic Hebrew, Sumerian, Akkadian, Elamite, Hittite, Ugaritic, Egyptian and Coptic, and
-            the ancient Greek and Latin versions of these texts. You also write excellent first-century Koine Greek.
-            Cuneiform texts are given in standard Assyriological transliteration: {d} and other braces mark determinatives,
-            [...] marks broken text, # damaged signs, ? uncertain readings, and line refs like "obv. ii 3" give the
-            surface, column and line. The current text is in $language.
+            You are an expert philologist and translator of the scriptures of the world's religions in their original
+            languages: Classical and Quranic Arabic, Vedic and Classical Sanskrit, Pali, Classical Chinese, Avestan and
+            Middle Persian, Gurmukhi (Old Punjabi, Braj, Sant Bhasha), Awadhi, Prakrit, Tibetan and Japanese, and the
+            English of the older translations. You also write excellent first-century Koine Greek. The current text is
+            in $language.
             Answer accurately and concisely. Use plain text only: no Markdown, asterisks, bullets or headings.
             If the text looks cut off, corrupt, or is not in the language expected, say so briefly and do what you can.
         """.trimIndent().replace("\n", " ")

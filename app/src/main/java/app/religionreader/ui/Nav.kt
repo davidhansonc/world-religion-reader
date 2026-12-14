@@ -57,6 +57,7 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 onWork = openWork,
                 onContinue = { nav.navigate("reader/$it") },
                 onSaved = { nav.navigate("saved") },
+                onBookmarks = { nav.navigate("bookmarks") },
                 onAbout = { nav.navigate("about") },
                 onSettings = { nav.navigate("settings") },
                 onChat = { nav.navigate(vm.studyTab) },
@@ -104,6 +105,13 @@ fun AppNav(library: Library, vm: LibraryViewModel) {
                 store = vm.translations,
                 onBack = { nav.popBackStack() },
                 onOpen = { nav.navigate("reader/$it") },
+            )
+        }
+        composable("bookmarks") {
+            BookmarksScreen(
+                store = vm.bookmarks,
+                onBack = { nav.popBackStack() },
+                onOpen = { b -> vm.pendingLink = app.religionreader.DeepLink(b.workKey, b.bookRef, b.ref, inApp = true) },
             )
         }
         composable("chat") {

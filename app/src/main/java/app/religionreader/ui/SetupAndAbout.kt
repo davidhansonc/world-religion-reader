@@ -45,7 +45,7 @@ fun SetupScreen(vm: LibraryViewModel, error: String?) {
     ) {
         Text("World Religion Reader", style = MaterialTheme.typography.headlineMedium, fontFamily = TextFont)
         Text(
-            "The library of ancient Near Eastern texts needs to be downloaded once. " +
+            "The library of the scriptures of the world's religions needs to be downloaded once. " +
                 "Wi-Fi is recommended.",
             textAlign = TextAlign.Center,
         )
@@ -144,27 +144,21 @@ private fun UpdateControls(vm: LibraryViewModel, firstInstall: Boolean) {
 }
 
 private val SOURCES = listOf(
-    "Lexicons (Reference)" to "A separate download. BDB and Strong's (Open Scriptures, CC BY 4.0), Jastrow (Sefaria), " +
-        "Payne Smith and Jennings (open-library, CC0), Lewis & Short, LSJ and the Middle Liddell (Perseus, CC BY-SA), " +
-        "Abbott-Smith and Dodson (public domain), the Comprehensive Coptic Lexicon (CC BY-SA 4.0) and the ORACC " +
-        "glossaries (CC BY-SA 3.0). Reference lists each lexicon with its license.",
-    "Go to and cross-references" to "Verse-number maps between the Hebrew, English, Septuagint and Vulgate numberings: " +
-        "STEPBible TVTMS (STEPBible.org, CC BY 4.0). Cross-references between Bible verses: OpenBible.info (CC BY). " +
-        "Links between the Bible and the rabbinic texts: Sefaria, where its export provides them.",
-    "Bible versions" to "Westminster Leningrad Codex, Septuagint (Rahlfs), Clementine Vulgate, JPS 1917, " +
-        "Brenton's Septuagint, Douay-Rheims and Etheridge's Targum Onkelos, from eBible.org (public domain).",
-    "Peshitta" to "ETCBC Peshitta (github.com/ETCBC/peshitta), CC BY-NC 4.0.",
-    "Dead Sea Scrolls" to "ETCBC DSS, based on Martin Abegg's transcriptions (github.com/ETCBC/dss), CC BY-NC 4.0.",
-    "Targums and rabbinic literature" to "Sefaria (sefaria.org) database export; each version keeps its own " +
-        "license (public domain, CC0, CC BY, CC BY-SA, CC BY-NC).",
-    "Coptic" to "Coptic SCRIPTORIUM (copticscriptorium.org, github.com/CopticScriptorium/corpora): Sahidic and " +
-        "Bohairic Bible, Shenoute, Nag Hammadi and other texts, with their English translations; CC BY 4.0 or " +
-        "CC BY-SA 4.0 (a few CC BY-NC-SA 4.0). English New Testament: World English Bible (public domain).",
-    "Cuneiform (ORACC)" to "Open Richly Annotated Cuneiform Corpus projects, from the ORACC Zenodo snapshot; " +
-        "CC BY-SA 3.0 unless a project states otherwise.",
-    "Sumerian literature (ETCSL)" to "The Electronic Text Corpus of Sumerian Literature, University of Oxford " +
-        "(etcsl.orinst.ox.ac.uk); for non-commercial use.",
-    "Cuneiform signs" to "Generated from the transliterations with the ORACC Sign List (github.com/oracc/osl, CC0), " +
-        "shown in Noto Sans Cuneiform (SIL Open Font License). Signs use standard modern shapes; broken text shows as ….",
-    "Cuneiform (CDLI)" to "Cuneiform Digital Library Initiative transliterations (github.com/cdli-gh/data), CC0.",
+    "Qur'an" to "Arabic text of the Tanzil Project (tanzil.net, CC BY 3.0, unmodified) with the public-domain English " +
+        "of Pickthall, Yusuf Ali (1934), Palmer, Rodwell and Sale, from github.com/fawazahmed0/quran-api.",
+    "Hadith" to "Arabic and English of Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah, the Muwatta and three " +
+        "forty-hadith collections, from github.com/fawazahmed0/hadith-api (sunnah.com texts).",
+    "Latter-day Saint scriptures" to "Book of Mormon, Doctrine and Covenants and Pearl of Great Price, from " +
+        "github.com/bcbooks/scriptures-json (public domain text, without the copyrighted introductions).",
+    "Buddhism" to "The Pali Canon (Mahāsaṅgīti edition) with the English of Bhikkhu Sujato and Bhikkhu Brahmali, and the " +
+        "Chinese Āgamas, from SuttaCentral's bilara-data (CC0).",
+    "Hinduism" to "Rigveda from VedaWeb (University of Cologne; Sanskrit CC BY 4.0, Griffith and Müller public domain). " +
+        "Bhagavad Gita, Valmiki Ramayana, Mahabharata (critical edition), Atharvaveda, Yajurveda, Samaveda (Griffith) and " +
+        "Ramcharitmanas from DharmicData (github.com/bhavykhatri/DharmicData, Open Database License).",
+    "Sikhism" to "Guru Granth Sahib, Dasam Granth, Sarbloh Granth, Bhai Gurdas and Bhai Nand Lal from the Shabad OS " +
+        "database (github.com/shabados/shabados, MIT), with the English translations it carries.",
+    "Chinese classics" to "Analects in Chinese and English from James Legge's Chinese Classics (Project Gutenberg, public " +
+        "domain); Mencius, the Great Learning, the Doctrine of the Mean and the Book of Odes from chinese-poetry (MIT); " +
+        "the Daodejing from openbilly/daodejing_json with Legge's English (Project Gutenberg).",
+    "Lexicons (Reference)" to "A separate download, where available. Reference lists each lexicon with its license.",
 )
