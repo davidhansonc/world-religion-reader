@@ -26,7 +26,7 @@ YASNA_PARTS = ["y0to8", "y9to11", "y12", "y13to27", "y28to34", "y35to42", "y43to
 WORKS = [
     ("yasna", "Yasna", "The main liturgy, in 72 chapters (hās); chapters 28-34 and 43-53 are the Gathas of Zarathushtra. "
      "English: L. H. Mills (SBE 31).", "Yasna",
-     [(f"yasna/{p}.htm", f"yasna/{p}s.htm", None) for p in YASNA_PARTS]),
+     [(f"yasna/{p}.htm", "auto", None) for p in YASNA_PARTS]),
     ("visperad", "Visperad", "Additions to the Yasna liturgy. English: L. H. Mills (SBE 31).", "Visperad",
      [("visperad/visperad.htm", "visperad/vrsbe.htm", None)]),
     ("vendidad", "Vendidad", "The law against the demons, in 22 chapters (fargards). English: J. Darmesteter (SBE 4).", "Fargard",
@@ -87,44 +87,58 @@ def parse_avestan(doc, fixed: int | None):
     return out
 
 
-_SKIP = ("note", "this digital", "translated by", "compare", "synopsis", "for an analysis", "also,")
+def _lines(doc) -> list[str]:
+    """The page as lines of text, without footnotes (cells of class NOTE) or footnote marks (<sup>);
+    headings come as lines starting with '@@H@@'."""
+    for bad in doc.xpath("//*[contains(translate(@class,'NOTE','note'),'note')]|//sup"):
+        bad.drop_tree()
+    for h in doc.iter("h1", "h2", "h3", "h4"):
+        h.text = "\n@@H@@ " + (h.text or "")
+        h.tail = "\n" + (h.tail or "")
+    for el in doc.iter("p", "br", "td", "tr", "dt", "dd", "li", "div", "table", "center"):
+        el.tail = "\n" + (el.tail or "")
+        el.text = "\n" + (el.text or "")
+    text = "".join(doc.body.itertext() if doc.body is not None else doc.itertext())
+    out = []
+    for line in text.split("\n"):
+        line = " ".join(line.split())
+        if line:
+            out.append(line)
+    return out
+
+
+_VERSE = re.compile(r"^(\d{1,3})\s*\.\s*(.*)$")
 
 
 def parse_english(doc, fixed: int | None, word: str):
     """-> [(chapter, verse, text)] from headings naming the chapter and numbered paragraphs."""
-    out = []
+    out: list = []
     chapter = fixed
     verse = None
     head = re.compile(rf"\b(?:{word}|chapter|ha|hā)\s*\.?\s*(\d+)", re.I)
-    for el in doc.iter("h1", "h2", "h3", "h4", "p", "dt", "dd", "blockquote"):
-        t = _text(el)
-        if not t:
-            continue
-        if el.tag in ("h1", "h2", "h3", "h4"):
+    for line in _lines(doc):
+        if line.startswith("@@H@@"):
+            t = line[5:].strip()
             if fixed is None:
                 m = head.search(t) or re.match(r"^\s*(\d+)\b", t)
-                if m:
+                if m and int(m.group(1)) != chapter:
                     chapter = int(m.group(1))
                     verse = None
             continue
-        if el.tag == "dt":
-            n = _first_int(t)
-            if n is not None and len(t) < 12:
-                verse = str(n)
-                continue
-        m = _NUM.match(t)
-        if m and chapter is not None:
+        m = _VERSE.match(line)
+        if m and chapter is not None and (verse is None or int(m.group(1)) > int(verse)):
             verse = m.group(1)
-            out.append((chapter, verse, m.group(2).strip()))
-        elif el.tag == "dd" and chapter is not None and verse is not None:
-            if out and out[-1][:2] == (chapter, verse):
-                out[-1] = (chapter, verse, out[-1][2] + " " + t)
-            else:
-                out.append((chapter, verse, t))
-        elif el.tag == "p" and chapter is not None and verse is not None and out and out[-1][:2] == (chapter, verse) \
-                and not t.lower().startswith(_SKIP):
-            out[-1] = (chapter, verse, out[-1][2] + " " + t)   # an unnumbered paragraph continuing the verse
-    return out
+            out.append((chapter, verse, m.group(2)))
+        elif chapter is not None and verse is not None and out and out[-1][:2] == (chapter, verse):
+            out[-1] = (chapter, verse, (out[-1][2] + " " + line).strip())
+    return [r for r in out if r[2]]
+
+
+def _english_link(doc) -> str | None:
+    for a in doc.iter("a"):
+        if _text(a).lower() == "english" and a.get("href"):
+            return a.get("href")
+    return None
 
 
 def _raw_sample(path: str) -> str:
@@ -146,8 +160,6 @@ def _links(path: str) -> list[str]:
 
 def load(w: Writer, limit: int | None = None):
     notes = db.NOTES.setdefault("avesta", {})
-    notes["raw"] = {p: _raw_sample(p) for p in ("vendidad/vd1sbe.htm", "ka/yt5sbe.htm", "visperad/vrsbe.htm")}
-    notes["links"] = {p: _links(p) for p in ("yasna/y0to8.htm", "yasna/y28to34.htm", "ka/yt5.htm")}
     gid = w.group((TOP,), info={TOP: "The Avesta in transliteration, with the English of the Sacred Books of the East."})
     for key, title, info, word, pages in WORKS:
         work = w.work(gid, f"avesta.{key}", title, info=info, citation=f"{word.lower()}.verse")
@@ -159,8 +171,12 @@ def load(w: Writer, limit: int | None = None):
                 d = _doc(a_path)
                 if d is None:
                     stats["missing"].append(a_path)
+                    e_path = None if e_path == "auto" else e_path
                 else:
                     rows_av += parse_avestan(d, fixed)
+                    if e_path == "auto":
+                        href = _english_link(d)
+                        e_path = a_path.rsplit("/", 1)[0] + "/" + href if href and "/" not in href else None
             if e_path:
                 d = _doc(e_path)
                 if d is None:
